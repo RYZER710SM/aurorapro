@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aurora - Search Engine</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --border-color: #334155;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-blue: #38bdf8;
+            --accent-purple: #a855f7;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        /* Home View Styles */
+        .home-view {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            flex-grow: 1;
+            width: 100%;
+            max-width: 600px;
+            text-align: center;
+        }
+
+        h1.logo-large {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            background: linear-gradient(to right, var(--accent-blue), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .search-box {
+            width: 100%;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 15px 25px;
+            font-size: 1.1rem;
+            border: 2px solid var(--border-color);
+            border-radius: 30px;
+            background: var(--card-bg);
+            color: #fff;
+            outline: none;
+            box-sizing: border-box;
+            transition: 0.3s;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.4);
+        }
+
+        button {
+            margin-top: 20px;
+            padding: 12px 30px;
+            font-size: 1rem;
+            background: var(--accent-blue);
+            color: #0f172a;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background: var(--accent-purple);
+            color: #fff;
+        }
+
+        /* Results View Styles */
+        .results-view {
+            display: none;
+            width: 100%;
+            max-width: 900px;
+        }
+
+        .results-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            width: 100%;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        h1.logo-small {
+            font-size: 1.8rem;
+            margin: 0;
+            cursor: pointer;
+            background: linear-gradient(to right, var(--accent-blue), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .results-header input[type="text"] {
+            width: 400px;
+            padding: 10px 18px;
+            font-size: 1rem;
+        }
+
+        /* Tabs Menu */
+        .tabs-menu {
+            display: flex;
+            gap: 20px;
+            margin: 15px 0 25px 0;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 8px;
+            width: 100%;
+        }
+
+        .tab {
+            color: var(--text-muted);
+            cursor: pointer;
+            font-weight: 500;
+            padding-bottom: 8px;
+            position: relative;
+        }
+
+        .tab.active {
+            color: var(--accent-blue);
+        }
+
+        .tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -9px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: var(--accent-blue);
+        }
+
+        /* Result Containers */
+        .results-pane {
+            display: none;
+        }
+
+        .results-pane.active {
+            display: block;
+        }
+
+        /* Web Result Items */
+        .web-result {
+            margin-bottom: 25px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .web-result a {
+            color: var(--accent-blue);
+            font-size: 1.2rem;
+            text-decoration: none;
+        }
+
+        .web-result a:hover {
+            text-decoration: underline;
+        }
+
+        .web-url {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin: 3px 0;
+        }
+
+        .web-snippet {
+            color: #cbd5e1;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        /* Image Grid Results */
+        .image-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 15px;
+        }
+
+        .image-card {
+            background: var(--card-bg);
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            transition: 0.2s;
+        }
+
+        .image-card:hover {
+            transform: scale(1.03);
+        }
+
+        .image-card img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+        }
+
+        .image-title {
+            padding: 8px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Video/Media Grid Results */
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 20px;
+        }
+
+        .video-card {
+            background: var(--card-bg);
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        .video-card video {
+            width: 100%;
+            height: 140px;
+            background: #000;
+        }
+
+        .video-info {
+            padding: 10px;
+        }
+
+        .video-info a {
+            color: var(--accent-blue);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .loader {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 1.2rem;
+            padding: 40px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="homeView" class="home-view">
+        <h1 class="logo-large">Aurora</h1>
+        <div class="search-box">
+            <input type="text" id="homeSearchInput" placeholder="Search the entire web..." autofocus>
+            <button onclick="triggerSearch('homeSearchInput')">Aurora Search</button>
+        </div>
+    </div>
+
+    <div id="resultsView" class="results-view">
+        <div class="results-header">
+            <h1 class="logo-small" onclick="goHome()">Aurora</h1>
+            <input type="text" id="resultSearchInput">
+            <button onclick="triggerSearch('resultSearchInput')" style="margin-top:0; padding: 8px 15px;">Search</button>
+        </div>
+
+        <div class="tabs-menu">
+            <div class="tab active" onclick="switchTab('web')">Web</div>
+            <div class="tab" onclick="switchTab('images')">Images</div>
+            <div class="tab" onclick="switchTab('videos')">Videos & Media</div>
+        </div>
+
+        <div id="webPane" class="results-pane active"></div>
+
+        <div id="imagesPane" class="results-pane">
+            <div class="image-grid" id="imageGrid"></div>
+        </div>
+
+        <div id="videosPane" class="results-pane">
+            <div class="video-grid" id="videoGrid"></div>
+        </div>
+    </div>
+
+    <script>
+        let currentQuery = "";
+
+        function triggerSearch(inputId) {
+            const query = document.getElementById(inputId).value.trim();
+            if (!query) return;
+
+            currentQuery = query;
+            document.getElementById('homeSearchInput').value = query;
+            document.getElementById('resultSearchInput').value = query;
+
+            // Show results interface
+            document.getElementById('homeView').style.display = 'none';
+            document.getElementById('resultsView').style.display = 'block';
+
+            // Start API Calls
+            fetchWebResults(query);
+            fetchImageResults(query);
+            fetchVideoResults(query);
+        }
+
+        // 1. Fetching WEB results (Using Wikipedia Open Search API)
+        async function fetchWebResults(query) {
+            const webPane = document.getElementById('webPane');
+            webPane.innerHTML = `<div class="loader">Searching web articles...</div>`;
+
+            try {
+                const url = `https://en.wikipedia.org/w/api.php?origin=*&action=opensearch&search=${encodeURIComponent(query)}&limit=10&format=json`;
+                const response = await fetch(url);
+                const data = await response.json();
+
+                const titles = data[1];
+                const snippets = data[2];
+                const links = data[3];
+
+                webPane.innerHTML = "";
+                if (titles.length === 0) {
+                    webPane.innerHTML = `<p>No web matches found. Try something else!</p>`;
+                    return;
+                }
+
+                for (let i = 0; i < titles.length; i++) {
+                    const resultHtml = `
+                        <div class="web-result">
+                            <a href="${links[i]}" target="_blank">${titles[i]}</a>
+                            <div class="web-url">${links[i]}</div>
+                            <div class="web-snippet">${snippets[i] || 'No description preview available.'}</div>
+                        </div>
+                    `;
+                    webPane.insertAdjacentHTML('beforeend', resultHtml);
+                }
+            } catch (err) {
+                webPane.innerHTML = `<p style="color:red">Failed to load web results.</p>`;
+            }
+        }
+
+        // 2. Fetching IMAGE results (Using Wikimedia Media Query API)
+        async function fetchImageResults(query) {
+            const imageGrid = document.getElementById('imageGrid');
+            imageGrid.innerHTML = `<div class="loader">Fetching images...</div>`;
+
+            try {
+                const url = `https://en.wikipedia.org/w/api.php?origin=*&action=query&generator=search&gsrsearch=${encodeURIComponent(query)}&gsrnamespace=6&prop=imageinfo&iiprop=url&gslimit=12&format=json`;
+                const response = await fetch(url);
+                const data = await response.json();
+
+                imageGrid.innerHTML = "";
+
+                if (!data.query || !data.query.pages) {
+                    imageGrid.innerHTML = `<p>No images found.</p>`;
+                    return;
+                }
+
+                const pages = Object.values(data.query.pages);
+                pages.forEach(page => {
+                    if (page.imageinfo && page.imageinfo[0]) {
+                        const imgUrl = page.imageinfo[0].url;
+                        const title = page.title.replace("File:", "");
+                        const cardHtml = `
+                            <div class="image-card">
+                                <a href="${imgUrl}" target="_blank">
+                                    <img src="${imgUrl}" alt="${title}" loading="lazy">
+                                </a>
+                                <div class="image-title">${title}</div>
+                            </div>
+                        `;
+                        imageGrid.insertAdjacentHTML('beforeend', cardHtml);
+                    }
+                });
+            } catch (err) {
+                imageGrid.innerHTML = `<p style="color:red">Failed to load images.</p>`;
+            }
+        }
+
+        // 3. Fetching VIDEOS/AUDIO (Wikimedia Media Finder)
+        async function fetchVideoResults(query) {
+            const videoGrid = document.getElementById('videoGrid');
+            videoGrid.innerHTML = `<div class="loader">Scanning media archives...</div>`;
+
+            try {
+                // Search for files ending in webm, ogv, or mp4
+                const url = `https://en.wikipedia.org/w/api.php?origin=*&action=query&generator=search&gsrsearch=${encodeURIComponent(query)}%20filetype:video&prop=imageinfo&iiprop=url&gslimit=6&format=json`;
+                const response = await fetch(url);
+                const data = await response.json();
+
+                videoGrid.innerHTML = "";
+
+                if (!data.query || !data.query.pages) {
+                    // Fallback to searching audio files if no video is directly found
+                    videoGrid.innerHTML = `<p>No direct video players found. Here are some audio guides or try searching broader terms like "Space", "Nature" or "Volcano".</p>`;
+                    return;
+                }
+
+                const pages = Object.values(data.query.pages);
+                pages.forEach(page => {
+                    if (page.imageinfo && page.imageinfo[0]) {
+                        const mediaUrl = page.imageinfo[0].url;
+                        const title = page.title.replace("File:", "");
+                        const isVideo = mediaUrl.endsWith('.webm') || mediaUrl.endsWith('.ogv') || mediaUrl.endsWith('.mp4');
+
+                        const cardHtml = `
+                            <div class="video-card">
+                                ${isVideo ? `<video src="${mediaUrl}" controls></video>` : `<div style="height:140px; background:#1e293b; display:flex; align-items:center; justify-content:center;">🎵 Media File</div>`}
+                                <div class="video-info">
+                                    <a href="${mediaUrl}" target="_blank">${title.substring(0, 40)}...</a>
+                                </div>
+                            </div>
+                        `;
+                        videoGrid.insertAdjacentHTML('beforeend', cardHtml);
+                    }
+                });
+            } catch (err) {
+                videoGrid.innerHTML = `<p style="color:red">Failed to load media files.</p>`;
+            }
+        }
+
+        // Tab Switching Logic
+        function switchTab(type) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.results-pane').forEach(p => p.classList.remove('active'));
+
+            if (type === 'web') {
+                document.querySelector('.tab:nth-child(1)').classList.add('active');
+                document.getElementById('webPane').classList.add('active');
+            } else if (type === 'images') {
+                document.querySelector('.tab:nth-child(2)').classList.add('active');
+                document.getElementById('imagesPane').classList.add('active');
+            } else if (type === 'videos') {
+                document.querySelector('.tab:nth-child(3)').classList.add('active');
+                document.getElementById('videosPane').classList.add('active');
+            }
+        }
+
+        function goHome() {
+            document.getElementById('homeView').style.display = 'flex';
+            document.getElementById('resultsView').style.display = 'none';
+            document.getElementById('homeSearchInput').value = '';
+        }
+
+        // Key Listeners for Enter keys
+        document.getElementById('homeSearchInput').addEventListener('keypress', e => { if (e.key === 'Enter') triggerSearch('homeSearchInput') });
+        document.getElementById('resultSearchInput').addEventListener('keypress', e => { if (e.key === 'Enter') triggerSearch('resultSearchInput') });
+    </script>
+</body>
+</html>
